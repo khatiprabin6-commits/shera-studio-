@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512">
   <defs>
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0a0f1c"/>
-      <stop offset="100%" stop-color="#141e33"/>
+      <stop offset="0%" stop-color="#170d2b"/>
+      <stop offset="100%" stop-color="#2b1454"/>
     </linearGradient>
     <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#ffe57f"/>
@@ -10,8 +10,8 @@
       <stop offset="100%" stop-color="#9e7217"/>
     </linearGradient>
     <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="100%" stop-color="#0284c7"/>
+      <stop offset="0%" stop-color="#c4b5fd"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
     </linearGradient>
   </defs>
   <rect width="256" height="256" rx="52" fill="url(#bgGrad)"/>
@@ -28,7 +28,7 @@
   <!-- Nose & Snout -->
   <polygon points="128,120 140,136 128,148 116,136" fill="#0f172a"/>
   <polygon points="128,148 146,160 128,170 110,160" fill="#1e293b"/>
-  <polygon points="128,154 138,162 128,168 118,162" fill="#38bdf8" opacity="0.85"/>
+  <polygon points="128,154 138,162 128,168 118,162" fill="#c4b5fd" opacity="0.85"/>
   <!-- Subtle Crown Accent -->
   <polygon points="128,46 138,64 118,64" fill="url(#blueGrad)"/>
 </svg>

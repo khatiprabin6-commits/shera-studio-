@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shera-studio-v8-ultra';
+const CACHE_NAME = 'shera-studio-v9-pro';
 const ASSETS = [
   './',
   './index.html',

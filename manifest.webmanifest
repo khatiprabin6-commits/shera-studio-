@@ -1,13 +1,13 @@
 {
-  "name": "SHERA STUDIO V8 ULTRA",
+  "name": "SHERA STUDIO V9 PRO",
   "short_name": "SHERA STUDIO",
-  "description": "SHERA STUDIO V8 ULTRA — photo editing PWA by Sudip, made in Nepal.",
+  "description": "SHERA STUDIO V9 PRO — photo editing PWA by Sudip, made in Nepal.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#141416",
-  "theme_color": "#007acc",
+  "theme_color": "#8b5cf6",
   "orientation": "any",
   "icons": [
     {
