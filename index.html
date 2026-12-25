@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHERA STUDIO V8 ULTRA</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="theme-color" content="#007acc" />
+  <style>
+    :root {
+      --bg-dark: #141416;
+      --bg-panel: #1e1e22;
+      --bg-surface: #25252b;
+      --bg-hover: #31313a;
+      --border: #32323a;
+      --accent: #007acc;
+      --accent-glow: #38bdf8;
+      --gold: #d4af37;
+      --gold-light: #ffe57f;
+      --text: #e4e4e7;
+      --text-muted: #9ca3af;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      font-size: 12px;
+    }
+    button, input, select { font-family: inherit; font-size: 12px; color: var(--text); }
+    button { cursor: pointer; border: none; background: transparent; transition: 0.15s; }
+    input[type="text"], input[type="email"], input[type="password"] {
+      user-select: text;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #121215;
+      color: #fff;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus {
+      border-color: var(--accent-glow);
+    }
+
+    /* AUTH SCREEN */
+    #authScreen {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(circle at top, #172038 0%, #0d0d10 70%);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .auth-card {
+      width: 100%; max-width: 390px;
+      background: rgba(24, 24, 29, 0.96);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    }
+    .auth-logo {
+      display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 20px;
+    }
+    .auth-logo svg { width: 72px; height: 72px; filter: drop-shadow(0 0 16px rgba(212,175,55,0.45)); }
+    .auth-logo h1 {
+      font-size: 20px; letter-spacing: 2px;
+      background: linear-gradient(90deg, var(--gold-light), var(--gold), var(--accent-glow));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .auth-tabs {
+      display: flex; background: #121215; border-radius: 8px; padding: 3px; margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+    .auth-tab {
+      flex: 1; padding: 8px; border-radius: 6px; font-weight: 600; color: var(--text-muted);
+    }
+    .auth-tab.active { background: var(--accent); color: #fff; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; margin-bottom: 4px; color: var(--text-muted); font-size: 11px; }
+    .btn-primary {
+      width: 100%; padding: 10px; border-radius: 8px; font-weight: 600;
+      background: linear-gradient(135deg, var(--accent), #0284c7);
+      color: #fff; margin-top: 4px;
+    }
+    .btn-primary:hover { filter: brightness(1.12); }
+    .auth-msg { margin-top: 10px; font-size: 11px; text-align: center; min-height: 16px; color: #f87171; }
+    .auth-msg.ok { color: #4ade80; }
+
+    /* MAIN APP */
+    #app { display: none; height: 100vh; flex-direction: column; }
+    .topbar {
+      height: 44px; background: var(--bg-panel); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: 1px; }
+    .brand svg { width: 26px; height: 26px; }
+    .brand span {
+      background: linear-gradient(90deg, var(--gold-light), var(--accent-glow));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .top-btn {
+      padding: 5px 10px; border-radius: 5px; background: var(--bg-surface);
+      border: 1px solid var(--border); display: inline-flex; align-items: center; gap: 5px;
+    }
+    .top-btn:hover { background: var(--bg-hover); }
+    .top-btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .user-chip {
+      padding: 4px 10px; border-radius: 20px; background: rgba(212,175,55,0.12);
+      border: 1px solid rgba(212,175,55,0.4); color: var(--gold-light); font-size: 11px;
+    }
+
+    .workspace { flex: 1; display: flex; overflow: hidden; }
+    .toolbar {
+      width: 48px; background: var(--bg-panel); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; padding: 8px 0; gap: 4px;
+    }
+    .tool-btn {
+      width: 34px; height: 34px; border-radius: 6px; font-size: 16px;
+      display: flex; align-items: center; justify-content: center; color: var(--text-muted);
+    }
+    .tool-btn:hover { background: var(--bg-hover); color: #fff; }
+    .tool-btn.active { background: var(--accent); color: #fff; }
+    .tool-sep { width: 24px; height: 1px; background: var(--border); margin: 4px 0; }
+
+    .canvas-area {
+      flex: 1; background: #101013;
+      background-image: linear-gradient(45deg, #17171b 25%, transparent 25%),
+        linear-gradient(-45deg, #17171b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #17171b 75%),
+        linear-gradient(-45deg, transparent 75%, #17171b 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: auto; padding: 20px;
+    }
+    #canvasWrap { position: relative; box-shadow: 0 16px 50px rgba(0,0,0,0.8); }
+    canvas { display: block; max-width: 100%; max-height: calc(100vh - 96px); }
+    #overlayCanvas { position: absolute; top: 0; left: 0; pointer-events: none; }
+    .hint-bar {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      background: rgba(20,20,24,0.88); border: 1px solid var(--border);
+      padding: 4px 12px; border-radius: 20px; font-size: 11px; color: var(--text-muted);
+    }
+
+    .sidebar {
+      width: 300px; background: var(--bg-panel); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .panel-tabs {
+      display: flex; border-bottom: 1px solid var(--border); background: #18181c;
+    }
+    .panel-tab {
+      flex: 1; padding: 9px 4px; font-size: 11px; font-weight: 600; color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+    }
+    .panel-tab.active { color: #fff; border-bottom-color: var(--accent-glow); background: var(--bg-panel); }
+    .panel-body { flex: 1; overflow-y: auto; padding: 12px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .section-title {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px;
+      color: var(--gold-light); margin: 12px 0 8px; display: flex; justify-content: space-between;
+    }
+    .section-title:first-child { margin-top: 0; }
+    .slider-row { margin-bottom: 9px; }
+    .slider-head { display: flex; justify-content: space-between; margin-bottom: 3px; font-size: 11px; }
+    .slider-head span:last-child { color: var(--accent-glow); font-variant-numeric: tabular-nums; }
+    input[type="range"] {
+      width: 100%; accent-color: var(--accent); height: 4px; cursor: pointer;
+    }
+
+    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .preset-btn {
+      padding: 8px 6px; border-radius: 6px; background: var(--bg-surface);
+      border: 1px solid var(--border); font-size: 11px; text-align: center;
+    }
+    .preset-btn:hover { border-color: var(--accent-glow); }
+    .preset-btn.active { background: rgba(0,122,204,0.28); border-color: var(--accent-glow); color: #fff; }
+
+    .ai-card {
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; margin-bottom: 10px;
+    }
+    .ai-card h4 { font-size: 12px; margin-bottom: 4px; color: #fff; }
+    .ai-card p { font-size: 10px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.4; }
+    .ai-btn {
+      width: 100%; padding: 7px; border-radius: 6px; font-weight: 600;
+      background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff;
+    }
+    .ai-btn.gold { background: linear-gradient(135deg, #b48a1e, #d4af37); color: #111; }
+    .ai-btn.danger { background: #dc2626; color: #fff; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+    .layer-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 8px; border-radius: 6px; background: var(--bg-surface);
+      border: 1px solid var(--border); margin-bottom: 6px;
+    }
+    .layer-item.active { border-color: var(--accent-glow); }
+    #histogram { width: 100%; height: 84px; background: #111114; border: 1px solid var(--border); border-radius: 6px; }
+
+    @media (max-width: 820px) {
+      .workspace { flex-direction: column; }
+      .toolbar { width: 100%; height: 46px; flex-direction: row; overflow-x: auto; padding: 0 8px; border-right: none; border-bottom: 1px solid var(--border); }
+      .tool-sep { width: 1px; height: 24px; margin: 0 4px; }
+      .sidebar { width: 100%; height: 42vh; border-left: none; border-top: 1px solid var(--border); }
+      .user-chip { display: none; }
+    }
+  
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 10000;
+      background: rgba(0,0,0,0.75); display: none;
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      width: 100%; max-width: 440px;
+      background: #1b1b20; border: 1px solid rgba(212,175,55,0.45);
+      border-radius: 14px; padding: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { font-size: 16px; color: var(--gold-light); }
+    .modal-body p { font-size: 12px; color: var(--text-muted); line-height: 1.55; margin-bottom: 10px; }
+    .about-list { list-style: none; font-size: 12px; margin-bottom: 14px; }
+    .about-list li { padding: 4px 0; border-bottom: 1px solid #2b2b33; display: flex; justify-content: space-between; }
+    .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  </style>
+</head>
+<body>
+
+  <!-- ACCOUNT GATE -->
+  <div id="authScreen">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <svg viewBox="0 0 256 256">
+          <defs>
+            <linearGradient id="gA" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffe57f"/><stop offset="50%" stop-color="#d4af37"/><stop offset="100%" stop-color="#9e7217"/>
+            </linearGradient>
+            <linearGradient id="bA" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/>
+            </linearGradient>
+          </defs>
+          <polygon points="128,16 164,48 206,38 198,84 236,110 204,146 218,194 172,202 148,240 128,214 108,240 84,202 38,194 52,146 20,110 58,84 50,38 92,48" fill="url(#gA)"/>
+          <polygon points="128,36 156,64 190,56 182,94 214,114 188,144 198,180 162,188 144,218 128,196 112,218 94,188 58,180 68,144 42,114 74,94 66,56 100,64" fill="#0f172a"/>
+          <polygon points="128,66 166,88 174,128 156,166 128,188 100,166 82,128 90,88" fill="url(#gA)"/>
+          <polygon points="128,74 156,92 128,120 100,92" fill="#1e293b"/>
+          <polygon points="98,110 118,116 114,126 96,120" fill="url(#bA)"/>
+          <polygon points="158,110 138,116 142,126 160,120" fill="url(#bA)"/>
+          <polygon points="128,122 140,138 128,150 116,138" fill="#0f172a"/>
+          <polygon points="128,150 146,162 128,174 110,162" fill="#1e293b"/>
+          <polygon points="128,156 138,164 128,170 118,164" fill="#38bdf8"/>
+        </svg>
+        <h1>SHERA STUDIO V8 ULTRA</h1>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuthTab('signup')">Create Account</button>
+        <button class="auth-tab" onclick="switchAuthTab('login')">Sign In</button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuth(event)">
+        <div class="field" id="nameField">
+          <label>Full Name</label>
+          <input type="text" id="authName" placeholder="Your name" />
+        </div>
+        <div class="field">
+          <label>Email Address</label>
+          <input type="email" id="authEmail" placeholder="you@example.com" required />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="authPass" placeholder="Min 4 characters" required />
+        </div>
+        <button type="submit" class="btn-primary" id="authSubmitBtn">Create Account & Enter Studio</button>
+      </form>
+      <div class="auth-msg" id="authMsg"></div>
+    </div>
+  </div>
+
+  <!-- EDITOR APP -->
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 256 256">
+          <polygon points="128,16 164,48 206,38 198,84 236,110 204,146 218,194 172,202 148,240 128,214 108,240 84,202 38,194 52,146 20,110 58,84 50,38 92,48" fill="#d4af37"/>
+          <polygon points="128,66 166,88 174,128 156,166 128,188 100,166 82,128 90,88" fill="#0f172a"/>
+          <polygon points="98,110 118,116 114,126 96,120" fill="#38bdf8"/>
+          <polygon points="158,110 138,116 142,126 160,120" fill="#38bdf8"/>
+          <polygon points="128,122 140,138 128,150 116,138" fill="#ffe57f"/>
+        </svg>
+        <span>SHERA STUDIO V8 ULTRA</span>
+      </div>
+      <div class="top-actions">
+        <span class="user-chip" id="userChip">Guest</span>
+        <label class="top-btn" style="cursor:pointer;">
+          📂 Open
+          <input type="file" id="fileInput" accept="image/*" hidden />
+        </label>
+        <button class="top-btn" onclick="undo()" title="Undo">↩</button>
+        <button class="top-btn" onclick="compareToggle()" id="compareBtn" title="Before/After">👁 Compare</button>
+        <button class="top-btn accent" onclick="exportImage()">💾 Export</button>
+        <button class="top-btn" id="installAppBtn" onclick="triggerInstallApp()" style="display:none;background:#16a34a;border-color:#16a34a;color:#fff;font-weight:600;">⬇ Install App</button>
+        <button class="top-btn" onclick="openAboutModal()">ℹ About App</button>
+        <button class="top-btn" onclick="logout()">Log Out</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="toolbar">
+        <button class="tool-btn active" data-tool="move" title="Move / Inspect">↖</button>
+        <button class="tool-btn" data-tool="brush" title="Brush Tool">🖌</button>
+        <button class="tool-btn" data-tool="eraser" title="Eraser Tool">🧽</button>
+        <button class="tool-btn" data-tool="heal" title="AI Object Removal / Healing Brush">🩹</button>
+        <button class="tool-btn" data-tool="text" title="Add Text">T</button>
+        <div class="tool-sep"></div>
+        <button class="tool-btn" onclick="rotateCanvas(90)" title="Rotate 90°">⟳</button>
+        <button class="tool-btn" onclick="flipCanvas('h')" title="Flip Horizontal">⇆</button>
+        <button class="tool-btn" onclick="flipCanvas('v')" title="Flip Vertical">⇅</button>
+        <div class="tool-sep"></div>
+        <input type="color" id="brushColor" value="#38bdf8" title="Brush / Text Color" style="width:28px;height:28px;border:none;background:none;cursor:pointer;" />
+        <button class="tool-btn" onclick="resetAll()" title="Reset All">↺</button>
+      </aside>
+
+      <main class="canvas-area">
+        <div id="canvasWrap">
+          <canvas id="mainCanvas"></canvas>
+          <canvas id="overlayCanvas"></canvas>
+        </div>
+        <div class="hint-bar" id="hintBar">Tool: Move • Open an image or edit the built-in studio photo</div>
+      </main>
+
+      <aside class="sidebar">
+        <div class="panel-tabs">
+          <button class="panel-tab active" onclick="openTab('adjust', this)">Adjust</button>
+          <button class="panel-tab" onclick="openTab('filters', this)">LUTs</button>
+          <button class="panel-tab" onclick="openTab('ai', this)">AI Studio</button>
+          <button class="panel-tab" onclick="openTab('layers', this)">Layers</button>
+        </div>
+        <div class="panel-body">
+          <!-- ADJUST -->
+          <div id="tab-adjust" class="tab-pane active">
+            <div class="section-title"><span>Live RGB Histogram</span></div>
+            <canvas id="histogram" width="276" height="84"></canvas>
+
+            <div class="section-title"><span>Brush / Tool Settings</span></div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Brush Size</span><span id="val-brushSize">24px</span></div>
+              <input type="range" id="brushSize" min="4" max="120" value="24" oninput="document.getElementById('val-brushSize').textContent=this.value+'px'" />
+            </div>
+
+            <div class="section-title"><span>Tone & Color</span><button onclick="resetAdjustments()" style="color:var(--accent-glow);">Reset</button></div>
+            <div id="slidersContainer"></div>
+          </div>
+
+          <!-- FILTERS -->
+          <div id="tab-filters" class="tab-pane">
+            <div class="section-title"><span>18 Cinematic LUT Presets</span></div>
+            <div class="preset-grid" id="presetGrid"></div>
+          </div>
+
+          <!-- AI STUDIO -->
+          <div id="tab-ai" class="tab-pane">
+            <div class="ai-card">
+              <h4>✨ AI Auto Enhance</h4>
+              <p>Balances exposure, contrast, vibrance, and clarity automatically.</p>
+              <button class="ai-btn gold" onclick="aiAutoEnhance()">Run Auto Enhance</button>
+            </div>
+
+            <div class="ai-card">
+              <h4>🪄 AI Background Removal</h4>
+              <p>Removes solid/uniform backgrounds based on corner color sampling.</p>
+              <div class="slider-row">
+                <div class="slider-head"><span>Tolerance</span><span id="val-bgTol">42</span></div>
+                <input type="range" id="bgTol" min="10" max="120" value="42" oninput="document.getElementById('val-bgTol').textContent=this.value" />
+              </div>
+              <div class="row-2" style="margin-bottom:6px;">
+                <button class="ai-btn" onclick="aiRemoveBG('transparent')">Remove (PNG)</button>
+                <button class="ai-btn" onclick="aiRemoveBG('#ffffff')" style="background:#f8fafc;color:#111;">White BG</button>
+              </div>
+              <div class="row-2">
+                <button class="ai-btn" onclick="aiRemoveBG('#09090b')" style="background:#27272a;">Dark Studio</button>
+                <button class="ai-btn danger" onclick="restoreOriginal()">Restore</button>
+              </div>
+            </div>
+
+            <div class="ai-card">
+              <h4>🩹 AI Object Removal Brush</h4>
+              <p>Select the Healing tool (🩹) on the left toolbar and paint over any unwanted object or blemish to blend it away.</p>
+              <button class="ai-btn" onclick="selectTool('heal')">Activate Healing Brush</button>
+            </div>
+
+            <div class="ai-card">
+              <h4>💎 AI Crisp Upscale & Portrait</h4>
+              <p>Enhances sharpness and softens skin tones with one click.</p>
+              <div class="row-2">
+                <button class="ai-btn" onclick="aiCrisp()">Crisp Enhance</button>
+                <button class="ai-btn" onclick="aiPortrait()">Soft Portrait</button>
+              </div>
+            </div>
+
+            <div class="ai-card">
+              <h4>🌅 AI Sky Pop & HDR Clarity</h4>
+              <p>Boosts sky depth, shadow detail, and dynamic range in one tap.</p>
+              <div class="row-2">
+                <button class="ai-btn gold" onclick="aiSkyPop()">Sky Pop</button>
+                <button class="ai-btn" onclick="aiHDRClarity()">HDR Clarity</button>
+              </div>
+            </div>
+
+            <div class="ai-card">
+              <h4>🎛️ AI Denoise & Cinema Grade</h4>
+              <p>Smooths grain/noise or applies a balanced film grade.</p>
+              <div class="row-2">
+                <button class="ai-btn" onclick="aiDenoise()">Smart Denoise</button>
+                <button class="ai-btn" onclick="aiCinemaGrade()">Cinema Grade</button>
+              </div>
+            </div>
+
+            <div class="ai-card">
+              <h4>✂️ AI Smart Aspect Crop</h4>
+              <p>Instant social/studio framing without losing canvas speed.</p>
+              <div class="row-2">
+                <button class="ai-btn" onclick="aiSmartCrop(1,1)">1:1 Square</button>
+                <button class="ai-btn" onclick="aiSmartCrop(16,9)">16:9 Cinema</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- LAYERS -->
+          <div id="tab-layers" class="tab-pane">
+            <div class="section-title"><span>Document Layers</span></div>
+            <div class="layer-item active">
+              <span>🖼️ Background Image</span>
+              <span style="color:var(--accent-glow);">Visible</span>
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Layer Opacity</span><span id="val-layerOp">100%</span></div>
+              <input type="range" id="layerOp" min="10" max="100" value="100" oninput="state.opacity=this.value/100;document.getElementById('val-layerOp').textContent=this.value+'%';render();" />
+            </div>
+            <div class="section-title"><span>Export Options</span></div>
+            <div class="row-2" style="margin-bottom:8px;">
+              <select id="exportFormat" style="background:#121215;border:1px solid var(--border);padding:7px;border-radius:6px;">
+                <option value="image/png">PNG (Transparent)</option>
+                <option value="image/jpeg">JPEG (High)</option>
+                <option value="image/webp">WEBP (Web)</option>
+              </select>
+              <button class="ai-btn gold" onclick="exportImage()">Download</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+  // PWA install prompt and About App controls
+  let sheraInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    sheraInstallPrompt = event;
+    const btn = document.getElementById('installAppBtn');
+    if (btn) btn.style.display = 'inline-flex';
+    const status = document.getElementById('installStatusText');
+    if (status) status.textContent = 'Ready to install';
+  });
+  window.addEventListener('appinstalled', () => {
+    sheraInstallPrompt = null;
+    const btn = document.getElementById('installAppBtn');
+    if (btn) btn.style.display = 'none';
+    const status = document.getElementById('installStatusText');
+    if (status) status.textContent = 'Installed';
+  });
+
+  function openAboutModal() {
+    const modal = document.getElementById('aboutModal');
+    if (modal) modal.style.display = 'flex';
+    const status = document.getElementById('installStatusText');
+    if (status) {
+      const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+      status.textContent = standalone ? 'Installed' : (sheraInstallPrompt ? 'Ready to install' : 'Browser mode');
+    }
+    const note = document.getElementById('installHelpNote');
+    if (note) note.textContent = 'Install requires HTTPS (or localhost) and a supported browser.';
+  }
+
+  function closeAboutModal() {
+    const modal = document.getElementById('aboutModal');
+    if (modal) modal.style.display = 'none';
+  }
+
+  async function triggerInstallApp() {
+    if (sheraInstallPrompt) {
+      sheraInstallPrompt.prompt();
+      await sheraInstallPrompt.userChoice;
+      sheraInstallPrompt = null;
+      return;
+    }
+    const note = document.getElementById('installHelpNote');
+    if (note) note.textContent = 'Install option is not available here. Open this site over HTTPS in Chrome, then use the browser menu → Install app / Add to Home screen.';
+  }
+
+  function downloadAppBundle() {
+    const note = document.getElementById('installHelpNote');
+    const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'SHERA_STUDIO_V8_ULTRA_EDITOR_COPY.html';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    if (note) note.textContent = 'Saved a single-file HTML editor copy. PWA installation and offline caching still require the full hosted app files.';
+  }
+
+  // Service Worker registration
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // ===== AUTH SYSTEM =====
+  let authMode = 'signup';
+  function switchAuthTab(mode) {
+    authMode = mode;
+    document.querySelectorAll('.auth-tab').forEach((b, i) => b.classList.toggle('active', (i===0 && mode==='signup') || (i===1 && mode==='login')));
+    document.getElementById('nameField').style.display = mode === 'signup' ? 'block' : 'none';
+    document.getElementById('authSubmitBtn').textContent = mode === 'signup' ? 'Create Account & Enter Studio' : 'Sign In';
+    document.getElementById('authMsg').textContent = '';
+  }
+
+  function handleAuth(e) {
+    e.preventDefault();
+    const name = document.getElementById('authName').value.trim();
+    const email = document.getElementById('authEmail').value.trim().toLowerCase();
+    const pass = document.getElementById('authPass').value;
+    const msg = document.getElementById('authMsg');
+    if (pass.length < 4) { msg.textContent = 'Password must be at least 4 characters.'; return; }
+
+    const users = JSON.parse(localStorage.getItem('shera_users') || '{}');
+    if (authMode === 'signup') {
+      if (users[email]) { msg.textContent = 'Account already exists. Please Sign In.'; return; }
+      users[email] = { name: name || email.split('@')[0], pass };
+      localStorage.setItem('shera_users', JSON.stringify(users));
+      localStorage.setItem('shera_session', JSON.stringify({ email, name: users[email].name }));
+      enterApp(users[email].name);
+    } else {
+      if (!users[email] || users[email].pass !== pass) { msg.textContent = 'Invalid email or password.'; return; }
+      localStorage.setItem('shera_session', JSON.stringify({ email, name: users[email].name }));
+      enterApp(users[email].name);
+    }
+  }
+
+  function enterApp(name) {
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    document.getElementById('userChip').textContent = '👤 ' + name;
+    initStudio();
+  }
+
+  function logout() {
+    localStorage.removeItem('shera_session');
+    location.reload();
+  }
+
+  const savedSession = JSON.parse(localStorage.getItem('shera_session') || 'null');
+  if (savedSession) {
+    enterApp(savedSession.name);
+  }
+
+  // ===== EDITOR STATE =====
+  const mainCanvas = document.getElementById('mainCanvas');
+  const ctx = mainCanvas.getContext('2d', { willReadFrequently: true });
+  const overlayCanvas = document.getElementById('overlayCanvas');
+  const octx = overlayCanvas.getContext('2d');
+  const histCanvas = document.getElementById('histogram');
+  const hctx = histCanvas.getContext('2d');
+  const histTmp = document.createElement('canvas');
+  histTmp.width = 120; histTmp.height = 68;
+  const htctx = histTmp.getContext('2d', { willReadFrequently: true });
+
+  let baseCanvas = document.createElement('canvas');
+  let bctx = baseCanvas.getContext('2d', { willReadFrequently: true });
+  let originalBackup = null;
+  let history = [];
+  let currentTool = 'move';
+  let drawing = false;
+  let comparing = false;
+  let studioInited = false;
+
+  const sliderDefs = [
+    { key: 'brightness', label: 'Exposure / Brightness', min: 20, max: 200, val: 100, unit: '%' },
+    { key: 'contrast', label: 'Contrast', min: 20, max: 200, val: 100, unit: '%' },
+    { key: 'saturate', label: 'Saturation', min: 0, max: 250, val: 100, unit: '%' },
+    { key: 'hue', label: 'Hue Rotate', min: -180, max: 180, val: 0, unit: '°' },
+    { key: 'sepia', label: 'Warmth / Sepia', min: 0, max: 100, val: 0, unit: '%' },
+    { key: 'grayscale', label: 'Black & White', min: 0, max: 100, val: 0, unit: '%' },
+    { key: 'blur', label: 'Blur', min: 0, max: 15, val: 0, unit: 'px' },
+    { key: 'vignette', label: 'Vignette', min: 0, max: 100, val: 0, unit: '%' }
+  ];
+
+  const state = { brightness: 100, contrast: 100, saturate: 100, hue: 0, sepia: 0, grayscale: 0, blur: 0, vignette: 0, opacity: 1 };
+
+  const presets = [
+    { name: 'Normal', vals: { brightness:100, contrast:100, saturate:100, hue:0, sepia:0, grayscale:0, blur:0, vignette:0 } },
+    { name: 'Teal & Orange', vals: { brightness:104, contrast:122, saturate:130, hue:-10, sepia:18, grayscale:0, vignette:25 } },
+    { name: 'Moody Dark', vals: { brightness:88, contrast:132, saturate:82, hue:0, sepia:12, grayscale:0, vignette:45 } },
+    { name: 'Golden Hour', vals: { brightness:110, contrast:112, saturate:128, hue:6, sepia:32, grayscale:0, vignette:20 } },
+    { name: 'Cyberpunk', vals: { brightness:105, contrast:135, saturate:165, hue:-32, sepia:0, grayscale:0, vignette:30 } },
+    { name: 'Film Noir', vals: { brightness:96, contrast:148, saturate:0, hue:0, sepia:0, grayscale:100, vignette:50 } },
+    { name: 'Vintage 90s', vals: { brightness:106, contrast:94, saturate:85, hue:8, sepia:40, grayscale:0, vignette:28 } },
+    { name: 'Matte Fade', vals: { brightness:108, contrast:86, saturate:88, hue:0, sepia:14, grayscale:0, vignette:15 } },
+    { name: 'Vivid Pop', vals: { brightness:106, contrast:118, saturate:155, hue:0, sepia:0, grayscale:0, vignette:10 } },
+    { name: 'Ice Blue', vals: { brightness:104, contrast:114, saturate:92, hue:18, sepia:0, grayscale:0, vignette:18 } },
+    { name: 'Drama HDR', vals: { brightness:96, contrast:145, saturate:124, hue:0, sepia:8, grayscale:0, vignette:35 } },
+    { name: 'Warm Portrait', vals: { brightness:108, contrast:106, saturate:112, hue:2, sepia:18, grayscale:0, vignette:12 } },
+    { name: 'Classic B&W', vals: { brightness:102, contrast:120, saturate:0, hue:0, sepia:0, grayscale:100, vignette:10 } },
+    { name: 'Soft Dream', vals: { brightness:112, contrast:92, saturate:108, hue:0, sepia:10, grayscale:0, blur:1, vignette:15 } },
+    { name: 'Sunset Glow', vals: { brightness:106, contrast:118, saturate:142, hue:-8, sepia:28, grayscale:0, vignette:22 } },
+    { name: 'Studio Clean', vals: { brightness:110, contrast:114, saturate:106, hue:0, sepia:0, grayscale:0, vignette:0 } },
+    { name: 'Emerald Forest', vals: { brightness:98, contrast:118, saturate:122, hue:22, sepia:5, grayscale:0, vignette:28 } },
+    { name: 'Royal Gold', vals: { brightness:102, contrast:124, saturate:118, hue:-4, sepia:35, grayscale:0, vignette:32 } }
+  ];
+
+  function initStudio() {
+    if (studioInited) return;
+    studioInited = true;
+
+    // Build sliders
+    const sc = document.getElementById('slidersContainer');
+    sc.innerHTML = sliderDefs.map(d => `
+      <div class="slider-row">
+        <div class="slider-head"><span>${d.label}</span><span id="val-${d.key}">${d.val}${d.unit}</span></div>
+        <input type="range" id="sl-${d.key}" min="${d.min}" max="${d.max}" value="${d.val}"
+          oninput="state['${d.key}']=Number(this.value);document.getElementById('val-${d.key}').textContent=this.value+'${d.unit}';render();" />
+      </div>
+    `).join('');
+
+    // Build presets
+    const pg = document.getElementById('presetGrid');
+    pg.innerHTML = presets.map((p, i) => `<button class="preset-btn ${i===0?'active':''}" onclick="applyPreset(${i}, this)">${p.name}</button>`).join('');
+
+    // Load default demo studio image
+    drawDemoImage();
+
+    document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
+      btn.addEventListener('click', () => selectTool(btn.dataset.tool));
+    });
+
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1400;
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          const r = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * r); h = Math.round(h * r);
+        }
+        baseCanvas.width = w; baseCanvas.height = h;
+        bctx.drawImage(img, 0, 0, w, h);
+        originalBackup = bctx.getImageData(0, 0, w, h);
+        pushHistory();
+        syncCanvasSize();
+        render();
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    mainCanvas.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', () => { if (drawing) { drawing = false; pushHistory(); } });
+  }
+
+  function drawDemoImage() {
+    baseCanvas.width = 960; baseCanvas.height = 600;
+    const g = bctx.createLinearGradient(0, 0, 960, 600);
+    g.addColorStop(0, '#0f172a'); g.addColorStop(0.55, '#1e3a8a'); g.addColorStop(1, '#d97706');
+    bctx.fillStyle = g; bctx.fillRect(0, 0, 960, 600);
+    // Sun & mountains
+    bctx.beginPath(); bctx.arc(700, 190, 82, 0, Math.PI * 2); bctx.fillStyle = '#fde047'; bctx.fill();
+    bctx.fillStyle = '#0f172a';
+    bctx.beginPath(); bctx.moveTo(0, 600); bctx.lineTo(240, 290); bctx.lineTo(480, 490); bctx.lineTo(720, 260); bctx.lineTo(960, 460); bctx.lineTo(960, 600); bctx.closePath(); bctx.fill();
+    bctx.fillStyle = 'rgba(255,255,255,0.9)'; bctx.font = 'bold 42px Segoe UI'; bctx.fillText('SHERA STUDIO V8 ULTRA', 60, 100);
+    bctx.fillStyle = 'rgba(255,229,127,0.85)'; bctx.font = '20px Segoe UI'; bctx.fillText('Open any photo to start editing with AI tools & LUTs', 60, 138);
+    originalBackup = bctx.getImageData(0, 0, baseCanvas.width, baseCanvas.height);
+    pushHistory();
+    syncCanvasSize();
+    render();
+  }
+
+  function syncCanvasSize() {
+    mainCanvas.width = baseCanvas.width; mainCanvas.height = baseCanvas.height;
+    overlayCanvas.width = baseCanvas.width; overlayCanvas.height = baseCanvas.height;
+  }
+
+  function pushHistory() {
+    if (history.length > 10) history.shift();
+    history.push(bctx.getImageData(0, 0, baseCanvas.width, baseCanvas.height));
+  }
+
+  function undo() {
+    if (history.length <= 1) return;
+    history.pop();
+    const prev = history[history.length - 1];
+    baseCanvas.width = prev.width; baseCanvas.height = prev.height;
+    bctx.putImageData(prev, 0, 0);
+    syncCanvasSize();
+    render();
+  }
+
+  function restoreOriginal() {
+    if (!originalBackup) return;
+    baseCanvas.width = originalBackup.width; baseCanvas.height = originalBackup.height;
+    bctx.putImageData(originalBackup, 0, 0);
+    syncCanvasSize();
+    render();
+  }
+
+  let renderQueued = false;
+  let histTimer = 0;
+  function render() {
+    if (renderQueued) return;
+    renderQueued = true;
+    requestAnimationFrame(() => {
+      renderQueued = false;
+      renderNow();
+    });
+  }
+  function renderNow() {
+    ctx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
+    ctx.save();
+    ctx.globalAlpha = comparing ? 1 : state.opacity;
+    if (!comparing) {
+      ctx.filter = `brightness(${state.brightness}%) contrast(${state.contrast}%) saturate(${state.saturate}%) hue-rotate(${state.hue}deg) sepia(${state.sepia}%) grayscale(${state.grayscale}%) blur(${state.blur}px)`;
+    } else {
+      ctx.filter = 'none';
+    }
+    ctx.drawImage(baseCanvas, 0, 0);
+    ctx.restore();
+
+    if (!comparing && state.vignette > 0) {
+      const rg = ctx.createRadialGradient(
+        mainCanvas.width/2, mainCanvas.height/2, Math.min(mainCanvas.width, mainCanvas.height)*0.25,
+        mainCanvas.width/2, mainCanvas.height/2, Math.max(mainCanvas.width, mainCanvas.height)*0.72
+      );
+      rg.addColorStop(0, 'rgba(0,0,0,0)');
+      rg.addColorStop(1, `rgba(0,0,0,${state.vignette/100})`);
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, mainCanvas.width, mainCanvas.height);
+    }
+    const now = performance.now();
+    if (now - histTimer > 120) {
+      histTimer = now;
+      updateHistogram();
+    }
+  }
+
+  function updateHistogram() {
+    const w = histTmp.width, h = histTmp.height;
+    htctx.clearRect(0, 0, w, h);
+    htctx.drawImage(mainCanvas, 0, 0, w, h);
+    const data = htctx.getImageData(0, 0, w, h).data;
+    const r = new Array(256).fill(0), g = new Array(256).fill(0), b = new Array(256).fill(0);
+    for (let i = 0; i < data.length; i += 4) { r[data[i]]++; g[data[i+1]]++; b[data[i+2]]++; }
+    const max = Math.max(...r, ...g, ...b, 1);
+    hctx.clearRect(0, 0, histCanvas.width, histCanvas.height);
+    const drawCh = (arr, color) => {
+      hctx.beginPath(); hctx.strokeStyle = color; hctx.lineWidth = 1.2;
+      for (let i = 0; i < 256; i++) {
+        const x = (i / 255) * histCanvas.width;
+        const y = histCanvas.height - (arr[i] / max) * (histCanvas.height - 6);
+        if (i === 0) hctx.moveTo(x, y); else hctx.lineTo(x, y);
+      }
+      hctx.stroke();
+    };
+    drawCh(r, '#ef4444'); drawCh(g, '#22c55e'); drawCh(b, '#38bdf8');
+  }
+
+  function openTab(id, btn) {
+    document.querySelectorAll('.panel-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + id).classList.add('active');
+  }
+
+  function selectTool(tool) {
+    currentTool = tool;
+    document.querySelectorAll('.tool-btn[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+    const names = { move: 'Move / Inspect', brush: 'Brush Paint', eraser: 'Eraser', heal: 'AI Object Removal (Paint over object)', text: 'Click canvas to place Text' };
+    document.getElementById('hintBar').textContent = 'Tool: ' + (names[tool] || tool);
+  }
+
+  function getCanvasPos(e) {
+    const rect = mainCanvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) * (mainCanvas.width / rect.width),
+      y: (e.clientY - rect.top) * (mainCanvas.height / rect.height)
+    };
+  }
+
+  function onPointerDown(e) {
+    const pos = getCanvasPos(e);
+    if (currentTool === 'text') {
+      const txt = prompt('Enter text to add:', 'SHERA STUDIO');
+      if (!txt) return;
+      bctx.fillStyle = document.getElementById('brushColor').value;
+      bctx.font = `bold ${Math.max(24, Number(document.getElementById('brushSize').value) * 1.6)}px Segoe UI`;
+      bctx.fillText(txt, pos.x, pos.y);
+      pushHistory(); render(); return;
+    }
+    if (['brush', 'eraser', 'heal'].includes(currentTool)) {
+      drawing = true;
+      applyBrush(pos.x, pos.y);
+    }
+  }
+
+  function onPointerMove(e) {
+    if (!drawing) return;
+    const pos = getCanvasPos(e);
+    applyBrush(pos.x, pos.y);
+  }
+
+  function applyBrush(x, y) {
+    const size = Number(document.getElementById('brushSize').value);
+    if (currentTool === 'brush') {
+      bctx.fillStyle = document.getElementById('brushColor').value;
+      bctx.beginPath(); bctx.arc(x, y, size/2, 0, Math.PI*2); bctx.fill();
+    } else if (currentTool === 'eraser') {
+      bctx.save();
+      bctx.globalCompositeOperation = 'destination-out';
+      bctx.beginPath(); bctx.arc(x, y, size/2, 0, Math.PI*2); bctx.fill();
+      bctx.restore();
+    } else if (currentTool === 'heal') {
+      // Sample nearby pixels outside brush radius and blend smoothly
+      const sx = Math.max(0, Math.min(baseCanvas.width - size, x - size * 1.2));
+      const sy = Math.max(0, Math.min(baseCanvas.height - size, y - size * 0.6));
+      bctx.save();
+      bctx.beginPath(); bctx.arc(x, y, size/2, 0, Math.PI*2); bctx.clip();
+      bctx.globalAlpha = 0.6;
+      bctx.drawImage(baseCanvas, sx, sy, size, size, x - size/2, y - size/2, size, size);
+      bctx.restore();
+    }
+    render();
+  }
+
+  function applyPreset(idx, btn) {
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const v = presets[idx].vals;
+    sliderDefs.forEach(d => {
+      const val = v[d.key] !== undefined ? v[d.key] : d.val;
+      state[d.key] = val;
+      document.getElementById('sl-' + d.key).value = val;
+      document.getElementById('val-' + d.key).textContent = val + d.unit;
+    });
+    render();
+  }
+
+  function resetAdjustments() {
+    sliderDefs.forEach(d => {
+      state[d.key] = d.val;
+      document.getElementById('sl-' + d.key).value = d.val;
+      document.getElementById('val-' + d.key).textContent = d.val + d.unit;
+    });
+    render();
+  }
+
+  function resetAll() {
+    resetAdjustments();
+    restoreOriginal();
+  }
+
+  function compareToggle() {
+    comparing = !comparing;
+    document.getElementById('compareBtn').textContent = comparing ? '👁 Showing Original' : '👁 Compare';
+    render();
+  }
+
+  function rotateCanvas(deg) {
+    const tmp = document.createElement('canvas');
+    tmp.width = baseCanvas.height; tmp.height = baseCanvas.width;
+    const tctx = tmp.getContext('2d');
+    tctx.translate(tmp.width/2, tmp.height/2);
+    tctx.rotate(deg * Math.PI / 180);
+    tctx.drawImage(baseCanvas, -baseCanvas.width/2, -baseCanvas.height/2);
+    baseCanvas.width = tmp.width; baseCanvas.height = tmp.height;
+    bctx.drawImage(tmp, 0, 0);
+    pushHistory(); syncCanvasSize(); render();
+  }
+
+  function flipCanvas(dir) {
+    const tmp = document.createElement('canvas');
+    tmp.width = baseCanvas.width; tmp.height = baseCanvas.height;
+    const tctx = tmp.getContext('2d');
+    if (dir === 'h') { tctx.translate(tmp.width, 0); tctx.scale(-1, 1); }
+    else { tctx.translate(0, tmp.height); tctx.scale(1, -1); }
+    tctx.drawImage(baseCanvas, 0, 0);
+    bctx.clearRect(0, 0, baseCanvas.width, baseCanvas.height);
+    bctx.drawImage(tmp, 0, 0);
+    pushHistory(); render();
+  }
+
+  // ===== AI STUDIO =====
+  function aiAutoEnhance() {
+    Object.assign(state, { brightness: 108, contrast: 118, saturate: 122, sepia: 4, vignette: 12 });
+    sliderDefs.forEach(d => {
+      document.getElementById('sl-' + d.key).value = state[d.key];
+      document.getElementById('val-' + d.key).textContent = state[d.key] + d.unit;
+    });
+    render();
+  }
+
+  function aiRemoveBG(mode) {
+    const tol = Number(document.getElementById('bgTol').value);
+    const img = bctx.getImageData(0, 0, baseCanvas.width, baseCanvas.height);
+    const d = img.data;
+    const br = d[0], bg = d[1], bb = d[2];
+    for (let i = 0; i < d.length; i += 4) {
+      const dist = Math.hypot(d[i]-br, d[i+1]-bg, d[i+2]-bb);
+      if (dist < tol) {
+        if (mode === 'transparent') {
+          d[i+3] = 0;
+        } else {
+          const col = parseInt(mode.slice(1), 16);
+          d[i] = (col >> 16) & 255; d[i+1] = (col >> 8) & 255; d[i+2] = col & 255; d[i+3] = 255;
+        }
+      }
+    }
+    bctx.putImageData(img, 0, 0);
+    pushHistory(); render();
+  }
+
+  function aiCrisp() {
+    state.contrast = Math.min(200, state.contrast + 14);
+    state.saturate = Math.min(250, state.saturate + 10);
+    document.getElementById('sl-contrast').value = state.contrast;
+    document.getElementById('val-contrast').textContent = state.contrast + '%';
+    render();
+  }
+
+  function aiPortrait() {
+    state.brightness = 108; state.contrast = 98; state.sepia = 12; state.blur = 1;
+    sliderDefs.forEach(d => {
+      document.getElementById('sl-' + d.key).value = state[d.key];
+      document.getElementById('val-' + d.key).textContent = state[d.key] + d.unit;
+    });
+    render();
+  }
+
+  function syncSlidersFromState() {
+    sliderDefs.forEach(d => {
+      const el = document.getElementById('sl-' + d.key);
+      const valEl = document.getElementById('val-' + d.key);
+      if (el) el.value = state[d.key];
+      if (valEl) valEl.textContent = state[d.key] + d.unit;
+    });
+  }
+
+  function aiSkyPop() {
+    Object.assign(state, { brightness: 105, contrast: 128, saturate: 148, hue: -6, vignette: 20 });
+    syncSlidersFromState();
+    render();
+  }
+
+  function aiHDRClarity() {
+    Object.assign(state, { brightness: 103, contrast: 146, saturate: 126, blur: 0, vignette: 28 });
+    syncSlidersFromState();
+    render();
+  }
+
+  function aiDenoise() {
+    state.blur = Math.min(3, Math.max(1, state.blur + 1));
+    state.contrast = Math.max(85, state.contrast - 6);
+    syncSlidersFromState();
+    render();
+  }
+
+  function aiCinemaGrade() {
+    Object.assign(state, { brightness: 98, contrast: 126, saturate: 118, hue: -8, sepia: 16, vignette: 34 });
+    syncSlidersFromState();
+    render();
+  }
+
+  function aiSmartCrop(rw, rh) {
+    const w = baseCanvas.width, h = baseCanvas.height;
+    const targetRatio = rw / rh;
+    let cw = w, ch = Math.round(w / targetRatio);
+    if (ch > h) {
+      ch = h;
+      cw = Math.round(h * targetRatio);
+    }
+    const sx = Math.round((w - cw) / 2);
+    const sy = Math.round((h - ch) / 2);
+    const tmp = document.createElement('canvas');
+    tmp.width = cw; tmp.height = ch;
+    tmp.getContext('2d').drawImage(baseCanvas, sx, sy, cw, ch, 0, 0, cw, ch);
+    baseCanvas.width = cw; baseCanvas.height = ch;
+    bctx.clearRect(0, 0, cw, ch);
+    bctx.drawImage(tmp, 0, 0);
+    pushHistory();
+    syncCanvasSize();
+    render();
+  }
+
+  function exportImage() {
+    const fmt = document.getElementById('exportFormat')?.value || 'image/png';
+    const ext = fmt.split('/')[1];
+    const link = document.createElement('a');
+    link.download = `SHERA_STUDIO_V8_EDIT.${ext}`;
+    link.href = mainCanvas.toDataURL(fmt, 0.95);
+    link.click();
+  }
+</script>
+
+  <!-- ABOUT APP MODAL -->
+  <div class="modal-backdrop" id="aboutModal" onclick="if(event.target===this)closeAboutModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>🦁 About SHERA STUDIO V8 ULTRA</h3>
+        <button class="top-btn" onclick="closeAboutModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>Photoshop-style AI Photo Editor PWA with Account Gate, 18 LUTs, BG & Object Removal, Smart Crop, and fast RAF rendering.</p>
+        <ul class="about-list">
+          <li><span>App Name</span><strong>SHERA STUDIO</strong></li>
+          <li><span>Version</span><strong>V8 ULTRA</strong></li>
+          <li><span>Developer</span><strong>Sudip</strong></li>
+          <li><span>Studio</span><strong>SHERA STUDIO</strong></li>
+          <li><span>Made in</span><strong>Nepal 🇳🇵</strong></li>
+          <li><span>Copyright</span><strong>© 2026 SHERA STUDIO</strong></li>
+          <li><span>Install Status</span><strong id="installStatusText">Checking...</strong></li>
+          <li><span>Storage</span><strong>LocalStorage + Cache API</strong></li>
+        </ul>
+        <div class="modal-actions">
+          <button class="ai-btn gold" onclick="triggerInstallApp()" style="flex:1;">⬇ Download / Install App</button>
+          <button class="ai-btn" onclick="downloadAppBundle()" style="flex:1;">📦 Save Offline App Copy</button>
+        </div>
+        <p id="installHelpNote" style="margin-top:10px;font-size:11px;color:#93c5fd;"></p>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
